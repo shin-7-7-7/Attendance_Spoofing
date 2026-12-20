@@ -1,8 +1,8 @@
-from flask import Flask
-from workers import wsgi
-
+from workers import WorkerEntrypoint, wsgi
 from app import create_app
 
 app = create_app()
 
-Default = wsgi.entrypoint(app)
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        return await wsgi.fetch(app, request, self.env)
