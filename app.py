@@ -1,20 +1,29 @@
+
 import os
-from flask import Flask, render_template, redirect, url_for, send_from_directory
+from flask import (
+    Flask,
+    render_template,
+    redirect,
+    url_for,
+    send_from_directory,
+    jsonify,
+    request
+)
 from flask_login import LoginManager
 from flask_bcrypt import Bcrypt
 from config import Config
 from database.models import db, User
-from flask import jsonify
-from pyodide.ffi import run_sync
 
 bcrypt = Bcrypt()
+
 login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
 login_manager.login_message_category = 'info'
 
+
 def create_app(config_class=Config):
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     # Initialize extensions
     db.init_app(app)
@@ -50,6 +59,32 @@ def create_app(config_class=Config):
         response.headers['Cache-Control'] = 'no-cache'
         return response
 
+    # Temporary Cloudflare D1 connection test
+    @app.route('/d1-test')
+    def d1_test():
+        try:
+            from pyodide.ffi import run_sync
+
+            env = request.environ["workers.env"]
+
+            result = run_sync(
+                env.DB.prepare(
+                    "SELECT 1 AS connected"
+                ).first()
+            )
+
+            return jsonify({
+                "status": "success",
+                "message": "Cloudflare D1 connected",
+                "result": str(result)
+            })
+
+        except Exception as e:
+            return jsonify({
+                "status": "error",
+                "message": str(e)
+            }), 500
+
     # Error Handlers
     @app.errorhandler(404)
     def not_found_error(error):
@@ -57,15 +92,29 @@ def create_app(config_class=Config):
 
     return app
 
+
 if __name__ == '__main__':
     app = create_app()
+
     with app.app_context():
         db.create_all()
+
         # Seed an admin user if it doesn't exist
         if not User.query.filter_by(username='admin').first():
-            hashed_pw = bcrypt.generate_password_hash('admin123').decode('utf-8')
-            admin = User(username='admin', password_hash=hashed_pw, role='admin', name='Super Admin')
+            hashed_pw = bcrypt.generate_password_hash(
+                'admin123'
+            ).decode('utf-8')
+
+            admin = User(
+                username='admin',
+                password_hash=hashed_pw,
+                role='admin',
+                name='Super Admin'
+            )
+
             db.session.add(admin)
             db.session.commit()
+
             print("Default admin created (admin / admin123)")
+
     app.run(debug=True, host='0.0.0.0')
