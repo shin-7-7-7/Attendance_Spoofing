@@ -137,5 +137,6 @@ python app.py
 - **Faculty:** Log in to start a new attendance session and project the generated QR code to the class.
 - **Students:** Log in to the student portal on a mobile device and use the built-in scanner to scan the faculty's QR code and mark presence.
 
+AI USAGE - Google AI STUDIO , CHATGPT .
 ## License
 This project is licensed under the MIT License. You are free to use, modify, and distribute this software as per the terms of the license.
