@@ -4,6 +4,8 @@ from flask_login import LoginManager
 from flask_bcrypt import Bcrypt
 from config import Config
 from database.models import db, User
+from flask import jsonify
+from pyodide.ffi import run_sync
 
 bcrypt = Bcrypt()
 login_manager = LoginManager()
