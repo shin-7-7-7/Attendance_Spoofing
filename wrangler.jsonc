@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "attendance-spoofing",
+  "main": "worker.py",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": [
+    "python_workers"
+  ],
+  "workers_dev": true
+}
